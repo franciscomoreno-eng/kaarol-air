@@ -1,10 +1,10 @@
 'use strict';
 // Change the release when a bundled asset changes. An install is all or nothing.
 const PREFIX = 'kaarol-air-';
-const CACHE = PREFIX + 'v20261222.4';
+const CACHE = PREFIX + 'v20261222.5';
 const BASE = new URL(self.registration.scope);
 const files = [
-  'index.html', 'estudio-20261222.js', 'voces-v3.js', 'sofia-mx.js', 'manifest.webmanifest',
+  'index.html', 'estudio-20261222.js', 'voces-v4.js', 'sofia-natural.js', 'manifest.webmanifest',
   'icons/kaarol-180.png', 'icons/kaarol-192.png',
   'icons/kaarol-512.png', 'icons/kaarol-maskable-512.png',
   'ort-web-122.js',
@@ -14,16 +14,28 @@ const files = [
   'LICENCIA-Supertonic.txt',
   'audios-v2.js',
   'voces/muestras.bin',
-  'voces/sofia-mx-voz-0.bin',
+  'voces/sofia-natural-00.bin',
+  'voces/sofia-natural-01.bin',
+  'voces/sofia-natural-02.bin',
+  'voces/sofia-natural-03.bin',
+  'voces/sofia-natural-04.bin',
+  'voces/sofia-natural-05.bin',
+  'voces/sofia-natural-06.bin',
+  'voces/sofia-natural-07.bin',
+  'voces/sofia-natural-08.bin',
+  'voces/sofia-natural-09.bin',
+  'voces/sofia-natural-10.bin',
+  'voces/sofia-natural-11.bin',
+  'voces/sofia-natural-12.bin',
+  'voces/sofia-natural-13.bin',
+  'voces/sofia-natural-14.bin',
+  'voces/sofia-natural-15.bin',
+  'voces/sofia-natural-16.bin',
+  'voces/sofia-natural-17.bin',
+
   'voces/sofia-mx-voz-1.bin',
   'voces/sofia-mx-quiz-0.bin',
   'voces/sofia-mx-quiz-1.bin',
-  'voces/sofia-mx-guia0-0.bin',
-  'voces/sofia-mx-guia0-1.bin',
-  'voces/sofia-mx-guia1-0.bin',
-  'voces/sofia-mx-guia1-1.bin',
-  'voces/sofia-mx-guia2-0.bin',
-  'voces/sofia-mx-guia2-1.bin',
   'voces/sofia-mx-t0-0.bin',
   'voces/sofia-mx-t0-1.bin',
   'voces/sofia-mx-t1-0.bin',
@@ -38,7 +50,6 @@ const files = [
   'voces/sofia-mx-t4-1.bin',
   'voces/sofia-mx-t5-0.bin',
   'voces/sofia-mx-t5-1.bin',
-  'voces/sofia-mx-t5-2.bin',
   'voces/sofia-mx-t6-0.bin',
   'voces/sofia-mx-t6-1.bin',
   'voces/sofia-mx-t6-2.bin',
@@ -143,7 +154,7 @@ self.addEventListener('activate', event => {
       for (const tab of tabs) {
         const u = new URL(tab.url);
         if (u.origin === BASE.origin && u.pathname === BASE.pathname &&
-            ['?voces=1','?voces=2','?voces=3','?sonidos=1'].includes(u.search)) {
+            ['?voces=1','?voces=2','?voces=3','?voces=4','?sonidos=1'].includes(u.search)) {
           tab.navigate(tab.url).catch(() => {});
         }
       }
