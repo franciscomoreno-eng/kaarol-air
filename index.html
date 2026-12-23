@@ -9,6 +9,14 @@
 
 
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Kaarol Air">
+<meta name="apple-mobile-web-app-title" content="Kaarol Air">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/kaarol-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/kaarol-192.png">
+
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--ink:#1d3455;--blue:#157af2;--blue2:#1063d2;--muted:#617595;--line:#e3eaf3;--pale:#eef7ff;--purple:#805ce5;--orange:#fc712b;--font:'Nunito',ui-rounded,'Avenir Next','Trebuchet MS',system-ui,sans-serif}
 html{background:white;color:var(--ink);font:16px var(--font);font-weight:600;overflow-x:hidden}
@@ -249,6 +257,23 @@ dialog:has(.noteBody){width:min(615px,94vw);max-height:90dvh}
  .noteReading>p{font-weight:550}.noteExample{padding:12px}.noteBody .noteTools>div{gap:7px}
 }
 
+.appDock,.packBadge,.appBrand,.isInstalled{display:flex;align-items:center}
+.appDock{justify-content:space-between;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
+.packBadge{font-size:.85rem;line-height:1.3;color:#57718b;gap:6px;font-weight:780;text-align:left}
+button.packBadge{min-height:36px}.packBadge.ready,.isInstalled{color:#087558}.packBadge.error{color:#ae412f}
+.appInstall{background:#e8f3ff;border-radius:13px;padding:9px 13px;gap:7px;color:#1064c5;font-size:.88rem;min-height:37px}
+.appInstall[hidden]{display:none}.appInstall:hover{background:#dbedff}.appSettings img,.appBrand img{flex-shrink:0;border-radius:22%}
+.appBrand{gap:13px;margin:2px 0 11px}.appBrand strong{font-size:1.25rem}.appBrand small{margin-top:3px}
+.appPanel{overflow-wrap:anywhere}.appPanel summary{font-size:1.02rem;color:#164e88}
+.appPanel ol{padding-left:23px;margin:10px 0 0}.appPanel li{margin:5px 0;line-height:1.45;color:#405976;font-weight:560}
+.appPanel li b{color:#233f5c}.appPanel li::marker{font-weight:800;color:#2273ce}
+.appPrompt{margin:4px 0 12px}.isInstalled{gap:7px;font-weight:800}
+#packInfo{background:#f0f7ff;padding:14px 15px;border-radius:16px;margin:17px 0 10px}
+#packInfo .packBadge{font-size:.98rem}#packInfo p,.appTip{font-size:.91rem;line-height:1.45;color:#455e78;margin:6px 0 0}
+.appTip{margin:12px 2px 0}.appSettings small{font-size:.84rem}
+@media(max-width:490px){.appDock{margin:-5px 0 10px}.appInstall{font-size:.82rem;gap:4px;padding:8px 10px}button.packBadge{font-size:.78rem;gap:4px;flex:1;justify-content:flex-start}.appPanel li{font-size:.95rem}}
+@media(max-width:365px){.appInstall{padding-inline:8px}button.packBadge{font-size:.74rem}}
+@media(display-mode:standalone){.workspace{padding-top:env(safe-area-inset-top)}.session{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom))}.appInstall{display:none}}
 </style>
 
 </head>
@@ -573,7 +598,7 @@ function route(p,top=true){
  <button class="brand mini" data-do="go:pass" aria-label="Kaarol Air">${art('logo',31)}<span>Kaarol<b>Air</b></span></button>
  <div class="status">${picker()+btn(art('fire',26)+streak(),'go:trophy','flame','aria-label="'+T('Racha|Streak|Serie|Sequência')+'"')+btn(art('bolt',24)+total()+' XP','goal','gold')+btn(`${crew(0)}`,'settings','avatar','aria-label="'+L('settings')+'"')}</div></header>
  ${storageOK?'':`<p class="warning">${T('Guarda tu código de avance en Ajustes antes de salir.|Save your progress code in Settings before leaving.|Sichere deinen Fortschrittscode vor dem Verlassen in den Einstellungen.|Salve seu código de progresso em Ajustes antes de sair.')}</p>`}
- <div class="columns"><main>${({learn:mapView,pass:passport,review:reviewView,exam:examView,book:glosView,trophy:progressView,guide:guide,study:shelfView})[p]()}</main>
+ <div class="columns"><main>${p==='learn'||p==='study'?appDock():''}${({learn:mapView,pass:passport,review:reviewView,exam:examView,book:glosView,trophy:progressView,guide:guide,study:shelfView})[p]()}</main>
  <div class="rail">${rail()}</div></div></div></div>`;
  if(top)home()
 }
@@ -750,7 +775,7 @@ function balanced(n,unit=-1){
 }
 function goal(){modal(L('goal'),`<p>${T('Gana 2 XP por acierto.|Earn 2 XP per correct answer.|2 XP je richtige Antwort.|Ganhe 2 XP por acerto.')}</p><div class="stack">${[10,20,30,50].map(n=>btn(art('bolt',27)+`<div><strong>${n} XP</strong><small>${L('correct')} · ${n/2}</small></div>`+(s.goal===n?ic('check'):''),'setgoal:'+n,'listrow '+(s.goal===n?'selected':''))).join('')}</div>`)}
 function settings(){
- modal(L('settings'),`<div class="stack">${picker()}${btn(ic(s.sound?'volume-2':'volume-x')+T('Sonidos|Sounds|Töne|Sons')+' '+(s.sound?'✓':'–'),'sound','listrow')+btn(art('target',27)+'<div>'+L('goal')+'</div><b>'+s.goal+' XP</b>','goal','listrow')+btn(ic('book-open')+L('guide'),'go:guide','listrow')}</div>
+ modal(L('settings'),`<div class="stack">${picker()}${appSettings()}${btn(ic(s.sound?'volume-2':'volume-x')+T('Sonidos|Sounds|Töne|Sons')+' '+(s.sound?'✓':'–'),'sound','listrow')+btn(art('target',27)+'<div>'+L('goal')+'</div><b>'+s.goal+' XP</b>','goal','listrow')+btn(ic('book-open')+L('guide'),'go:guide','listrow')}</div>
  <h3>${L('trophy')}</h3><p>${T('El avance se guarda en este navegador y perfil. Si compartes el dispositivo, usa un perfil propio. Para cambiar de dispositivo, copia tu código al terminar la sesión.|This browser profile saves your progress. Use your own profile on shared devices. Copy your code after a session to change devices.|Dein Fortschritt wird in diesem Browserprofil gespeichert. Nutze auf gemeinsam verwendeten Geräten ein eigenes Profil. Kopiere den Code nach der Sitzung, um das Gerät zu wechseln.|O progresso fica salvo neste perfil do navegador. Use seu próprio perfil em aparelhos compartilhados. Copie o código ao terminar a sessão para trocar de aparelho.')}</p>${btn(T('Código de avance|Progress code|Fortschrittscode|Código de progresso'),'code','primary wide')+btn(ic('download')+T('Descargar respaldo|Download backup|Sicherung laden|Baixar cópia'),'export','outline wide')+btn(ic('upload')+T('Cargar respaldo|Import backup|Importieren|Importar cópia'),'import','outline wide')}<input type="file" hidden id="backup" accept="application/json,.json">`)
 }
 function word(i){let [enText,es,c]=words[i];let meaning=i<100?[es,es,vocabDE[i],vocabPT[i]][lang]:i<126?T('Letra|Letter|Buchstabe|Letra')+' '+String.fromCharCode(i-35):lang===0?es:concepts[i-126].split('|')[lang-1];return [enText,meaning,c]}
@@ -993,6 +1018,9 @@ document.addEventListener('click',e=>{
  let n=u.lessons.slice(0,3).filter(done).length,claimed=s.box[s.unit];
  if(n===3&&!claimed){s.box[s.unit]=true;xp(5);sound('win');route(page,false)}
  return modal('Bonus · 5 XP',`<div class="celebrate">${art('chest',96)}</div><p>${n===3?claimed?T('Premio recogido|Already claimed|Schon abgeholt|Prêmio recebido'):'+5 XP':L('level')+' · '+n+'/3'}</p>${btn(L('next'),'close','primary wide')}`)}
+ case 'appHelp':return appHelp();
+ case 'appPrompt':return promptApp();
+ case 'appRetry':return prepareOffline(true);
  case 'settings':return settings();
  case 'sound':s.sound=!s.sound;save();if(s.sound){sound('win')}else if(audioCtx){audioCtx.close();audioCtx=null}return settings();
  case 'goal':return goal();
@@ -1230,7 +1258,135 @@ dlg.addEventListener('close',()=>{
  if(!dlg.open&&lessonDeck){stopSpeaking();lessonDeck=null;if(!run)route(page,false)}
 });
 
+
+/* Installation controls and offline readiness. The open lesson is never reloaded. */
+let installTicket=null, appInstalled=false, packState='pending', packCheck=0;
+const deviceNav=window.navigator||{};
+const appMode=window.matchMedia?.('(display-mode: standalone)');
+const inApp=()=>!!(appInstalled||appMode?.matches||deviceNav.standalone);
+const isOnline=()=>deviceNav.onLine!==false;
+const appLabel=()=>T('Instalar app|Install app|App installieren|Instalar app');
+const appTools=()=>T('App y uso sin conexión|App and offline use|App und Offlinezugriff|App e uso offline');
+function packLabel(){
+ if(packState==='ready')return isOnline()?T('Lista sin conexión|Ready offline|Offline bereit|Disponível offline'):T('Sin conexión · Lista|Offline · Ready|Offline · Bereit|Sem rede · Pronto');
+ if(packState==='pending')return T('Guardando curso…|Saving course…|Kurs wird gespeichert…|Salvando curso…');
+ if(packState==='unsupported')return T('Solo en línea|Online only|Nur online|Só online');
+ return isOnline()?T('Reintentar descarga|Retry download|Erneut laden|Tentar de novo'):T('Falta descargar|Download needed|Download nötig|Baixe o curso')
+}
+function packBadge(){
+ const ok=packState==='ready';
+ return ic(ok?'circle-check':packState==='pending'?'clock':packState==='unsupported'?'file-text':'download',16)+'<span>'+packLabel()+'</span>'
+}
+function appDock(){
+ return '<div class="appDock">'+
+ btn(packBadge(),'appHelp','packBadge '+packState,'data-pack role="button" aria-live="polite"')+
+ (inApp()?'':btn(ic('download',16)+appLabel(),'appHelp','appInstall','data-offer'))+'</div>'
+}
+function appSettings(){
+ return btn('<img alt="" width="42" height="42" src="./icons/kaarol-180.png"><div>'+appTools()+'<small data-pack-label>'+packLabel()+'</small></div>'+ic('chevron-right',16),'appHelp','listrow appSettings')
+}
+function installOptions(){
+ if(inApp())return '<p class="isInstalled">'+ic('circle-check',19)+T('App instalada|App installed|App installiert|App instalado')+'</p>';
+ const apple=/iPad|iPhone|iPod/.test(deviceNav.userAgent||'')||(deviceNav.platform==='MacIntel'&&deviceNav.maxTouchPoints>1);
+ const android=/Android/i.test(deviceNav.userAgent||'');
+ const how=(title,steps,expanded)=>'<details '+(expanded?'open':'')+'><summary>'+title+'</summary><ol>'+steps.map(t=>'<li>'+T(t)+'</li>').join('')+'</ol></details>';
+ const ios=how('iPhone · iPad',[
+ 'Abre esta página en Safari y toca <b>Compartir</b>.|Open this page in Safari and tap <b>Share</b>.|Öffne diese Seite in Safari und tippe auf <b>Teilen</b>.|Abra esta página no Safari e toque em <b>Compartilhar</b>.',
+ 'Elige <b>Agregar a Inicio</b>.|Choose <b>Add to Home Screen</b>.|Wähle <b>Zum Home-Bildschirm</b>.|Escolha <b>Adicionar à Tela de Início</b>.',
+ 'Si aparece <b>Abrir como app web</b>, actívalo. Toca <b>Agregar</b>.|Enable <b>Open as Web App</b> if shown. Tap <b>Add</b>.|Aktiviere, falls angeboten, <b>Als Web-App öffnen</b>. Tippe auf <b>Hinzufügen</b>.|Ative <b>Abrir como App da Web</b> se aparecer. Toque em <b>Adicionar</b>.'
+ ],apple||(!android&&!installTicket));
+ const google=how('Android · Chrome',[
+ 'Abre esta página en Chrome y toca <b>⋮</b>.|Open this page in Chrome and tap <b>⋮</b>.|Öffne diese Seite in Chrome und tippe auf <b>⋮</b>.|Abra esta página no Chrome e toque em <b>⋮</b>.',
+ 'Elige <b>Instalar y crear acceso directo</b> o <b>Agregar a la pantalla principal</b>.|Choose <b>Install and create shortcut</b> or <b>Add to Home screen</b>.|Wähle <b>Installieren und Verknüpfung erstellen</b> oder <b>Zum Startbildschirm hinzufügen</b>.|Escolha <b>Instalar e criar atalho</b> ou <b>Adicionar à tela inicial</b>.',
+ 'Toca <b>Instalar</b> y confirma.|Tap <b>Install</b> and confirm.|Tippe auf <b>Installieren</b> und bestätige.|Toque em <b>Instalar</b> e confirme.'
+ ],android&&!installTicket);
+ return (installTicket?btn(ic('download',20)+T('Instalar Kaarol Air|Install Kaarol Air|Kaarol Air installieren|Instalar Kaarol Air'),'appPrompt','primary wide appPrompt'):'')+(android?google+ios:ios+google)
+}
+function packInfo(){
+ const texts={
+ ready:'Curso guardado en este dispositivo. Las fuentes externas requieren internet.|Course saved on this device. External sources need internet access.|Kurs auf diesem Gerät gespeichert. Externe Quellen benötigen Internet.|Curso salvo neste dispositivo. Fontes externas exigem internet.',
+ pending:'Mantén esta pantalla abierta mientras se guardan las lecciones y los simulacros.|Keep this screen open while lessons and mock exams are saved.|Lass diese Ansicht offen, bis Lektionen und Prüfungen gespeichert sind.|Mantenha esta tela aberta até salvar as aulas e os simulados.',
+ unsupported:'Este navegador no permite guardar la app. Abre el enlace en Safari o Chrome en una ventana normal.|This browser cannot save the app. Open this link in a regular Safari or Chrome window.|Öffne den Link in einem normalen Safari- oder Chrome-Fenster, um die App zu speichern.|Abra o link em uma janela comum do Safari ou Chrome para salvar o app.',
+ error:'La descarga está incompleta. Comprueba la conexión y el espacio libre. Vuelve a intentarlo.|The download is incomplete. Check your connection and storage, then retry.|Der Download ist unvollständig. Prüfe Verbindung und Speicherplatz und versuche es erneut.|Download incompleto. Confira a conexão e o espaço livre e tente novamente.'
+ };
+ return '<div class="packBadge '+packState+'">'+packBadge()+'</div><p>'+T(texts[packState])+'</p>'+
+ (packState==='error'?btn(ic('download',18)+T('Volver a intentar|Try again|Erneut versuchen|Tentar novamente'),'appRetry','outline wide'):'')
+}
+function appHelp(){
+ modal(inApp()?appTools():appLabel(),'<div class="appPanel"><div class="appBrand"><img src="./icons/kaarol-180.png" width="66" height="66" alt=""><div><strong>Kaarol Air</strong><small>'+course.length+' '+T('materias|subjects|Fächer|matérias')+' · '+(allQ.length+studyCards.length)+' '+L('questions')+'</small></div></div><div id="appOptions">'+installOptions()+'</div><div role="status" id="packInfo">'+packInfo()+'</div><p class="appTip">'+T('Abre la app desde su icono con internet la primera vez. Antes de desconectarte, espera a que diga «Lista sin conexión».|Open the app from its icon online the first time. Wait for “Ready offline” before disconnecting.|Öffne die App beim ersten Mal über ihr Symbol mit Internet. Warte auf „Offline bereit“, bevor du die Verbindung trennst.|Abra o app pelo ícone com internet na primeira vez. Aguarde “Disponível offline” antes de se desconectar.')+'</p></div>')
+}
+function refreshPack(){
+ for(const e of document.querySelectorAll?.('[data-pack]')||[]){e.className='packBadge '+packState;e.innerHTML=packBadge()}
+ for(const e of document.querySelectorAll?.('[data-pack-label]')||[])e.textContent=packLabel();
+ const info=$('#packInfo');if(info)info.innerHTML=packInfo()
+}
+function refreshOffer(){
+ for(const el of document.querySelectorAll?.('[data-offer]')||[])el.hidden=inApp();
+ const area=$('#appOptions');if(area)area.innerHTML=installOptions()
+}
+window.addEventListener('beforeinstallprompt',e=>{
+ if(inApp())return;
+ e.preventDefault();installTicket=e;refreshOffer()
+});
+window.addEventListener('appinstalled',()=>{
+ installTicket=null;appInstalled=true;refreshOffer();
+ if(dlg.open&&$('#appOptions'))appHelp()
+});
+appMode?.addEventListener?.('change',refreshOffer);
+async function promptApp(){
+ const event=installTicket;if(!event)return appHelp();
+ installTicket=null;
+ try{ await event.prompt();const choice=await event.userChoice;
+ if(choice?.outcome==='accepted'&&!inApp()&&$('#appOptions'))$('#appOptions').innerHTML='<p>'+T('Instalación solicitada. Busca Kaarol Air en tu dispositivo.|Installation requested. Look for Kaarol Air on your device.|Installation angefordert. Suche auf deinem Gerät nach Kaarol Air.|Instalação solicitada. Procure Kaarol Air no seu dispositivo.')+'</p>';
+ else refreshOffer()
+ }catch{refreshOffer()}
+}
+const swApi=deviceNav.serviceWorker;
+function checkSaved(worker,repair){
+ return new Promise((resolve,reject)=>{
+ const channel=new MessageChannel();
+ const stop=setTimeout(()=>{channel.port1.close();reject(new Error('timeout'))},30000);
+ channel.port1.onmessage=e=>{clearTimeout(stop);channel.port1.close();resolve(e.data?.ready===true)};
+ worker.postMessage({type:'KAAROL_CHECK',repair},[channel.port2])
+ })
+}
+async function prepareOffline(retry=false){
+ if(!swApi||!window.isSecureContext||!window.MessageChannel){packState='unsupported';refreshPack();return}
+ const n=++packCheck;
+ if(packState!=='ready'){packState='pending';refreshPack()}
+ let timeout;
+ try{
+ const acquire=async()=>{
+ const controller=swApi.controller;
+ const url=new URL('./sw.js',window.location.href).href;
+ if(controller?.scriptURL===url && controller.state==='activated'){
+ if(retry&&isOnline())swApi.getRegistration('./').then(r=>r?.update()).catch(()=>{});
+ return controller
+ }
+ const reg=await swApi.register('./sw.js',{scope:'./',updateViaCache:'none'});
+ if(retry&&!reg.installing&&!reg.active)await reg.update();
+ const ready=await swApi.ready;
+ if(ready.active?.scriptURL!==url)throw Error('scope');
+ return ready.active
+ };
+ const worker=await Promise.race([acquire(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('timeout')),30000)})]);
+ clearTimeout(timeout);
+ const success=await checkSaved(worker,isOnline());
+ if(n===packCheck)packState=success?'ready':'error'
+ }catch{if(n===packCheck)packState='error'}
+ finally{clearTimeout(timeout);if(n===packCheck)refreshPack()}
+}
+swApi?.addEventListener('controllerchange',()=>prepareOffline());
+window.addEventListener('offline',refreshPack);
+window.addEventListener('online',()=>prepareOffline(true));
+window.addEventListener('pageshow',e=>{if(e.persisted)prepareOffline()});
+
 function openInitialView(){const h=window.location?.hash;if(studyCards.length&&h==='#material')shelfOpen();else if(studyCards.length&&['#ima-1','#ima-2'].includes(h))shelfOpen(-1,'all',-1,h==='#ima-1'?14:15);else route('learn')}
 window.addEventListener('hashchange',()=>{if(!run)openInitialView()});
 openInitialView();
+prepareOffline();
+if(window.location?.search==='?instalar=1'){
+ appHelp();
+ try{window.history.replaceState(null,'',window.location.pathname+window.location.hash)}catch{}
+}
 </script></body></html>
