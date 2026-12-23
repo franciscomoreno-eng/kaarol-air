@@ -1,12 +1,49 @@
 'use strict';
 // Change the release when a bundled asset changes. An install is all or nothing.
 const PREFIX = 'kaarol-air-';
-const CACHE = PREFIX + 'v20261222.2';
+const CACHE = PREFIX + 'v20261222.3';
 const BASE = new URL(self.registration.scope);
 const files = [
-  'index.html', 'estudio-20261222.js', 'voces-v1.js', 'manifest.webmanifest',
+  'index.html', 'estudio-20261222.js', 'voces-v2.js', 'manifest.webmanifest',
   'icons/kaarol-180.png', 'icons/kaarol-192.png',
-  'icons/kaarol-512.png', 'icons/kaarol-maskable-512.png'
+  'icons/kaarol-512.png', 'icons/kaarol-maskable-512.png',
+  'ort-web-122.js',
+  'ort-wasm-simd-threaded.mjs',
+  'motor-v2.js',
+  'LICENSE-onnxruntime.txt',
+  'LICENCIA-Supertonic.txt',
+  'audios-v2.js',
+  'voces/muestras.bin',
+  'voces/inicio-es-F5.bin',
+  'voces/inicio-es-F2.bin',
+  'voces/inicio-es-F1.bin',
+  'voces/inicio-en-F5.bin',
+  'voces/inicio-en-F2.bin',
+  'voces/inicio-en-F1.bin',
+  'voces/inicio-de-F5.bin',
+  'voces/inicio-de-F2.bin',
+  'voces/inicio-de-F1.bin',
+  'voces/inicio-pt-F5.bin',
+  'voces/inicio-pt-F2.bin',
+  'voces/inicio-pt-F1.bin',
+  'voces/nivel1-F5.bin',
+  'voces/nivel1-F2.bin',
+  'voces/nivel1-F1.bin',
+  'voces/nivel1-F1-2.bin',
+  'voces/nivel1-F5-2.bin',
+  'voces/nivel1-F2-2.bin',
+  'voces/glosario0-F5.bin',
+  'voces/glosario0-F2.bin',
+  'voces/glosario0-F1.bin',
+  'voces/glosario1-F5.bin',
+  'voces/glosario1-F2.bin',
+  'voces/glosario1-F1.bin',
+  'voces/glosario2-F5.bin',
+  'voces/glosario2-F2.bin',
+  'voces/glosario2-F1.bin',
+  'voces/glosario3-F5.bin',
+  'voces/glosario3-F2.bin',
+  'voces/glosario3-F1.bin'
 ];
 const assets = files.map(path => new URL(path, BASE).href);
 const routes = new Map(assets.map(url => [url, url]));
@@ -36,7 +73,7 @@ self.addEventListener('activate', event => {
       for (const tab of tabs) {
         const u = new URL(tab.url);
         if (u.origin === BASE.origin && u.pathname === BASE.pathname &&
-            ['?voces=1','?sonidos=1'].includes(u.search)) {
+            ['?voces=1','?voces=2','?sonidos=1'].includes(u.search)) {
           tab.navigate(tab.url).catch(() => {});
         }
       }
