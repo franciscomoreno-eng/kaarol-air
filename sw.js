@@ -1,10 +1,10 @@
 'use strict';
 // Change the release when a bundled asset changes. An install is all or nothing.
 const PREFIX = 'kaarol-air-';
-const CACHE = PREFIX + 'v20261222.1';
+const CACHE = PREFIX + 'v20261222.2';
 const BASE = new URL(self.registration.scope);
 const files = [
-  'index.html', 'estudio-20261222.js', 'manifest.webmanifest',
+  'index.html', 'estudio-20261222.js', 'voces-v1.js', 'manifest.webmanifest',
   'icons/kaarol-180.png', 'icons/kaarol-192.png',
   'icons/kaarol-512.png', 'icons/kaarol-maskable-512.png'
 ];
@@ -30,6 +30,17 @@ self.addEventListener('activate', event => {
     await Promise.all(keys.filter(key => key.startsWith(PREFIX+'v') && key !== CACHE)
       .map(key => caches.delete(key)));
     await self.clients.claim();
+    // A link opened under the old cached page still carries its install-time query.
+    if (self.clients.matchAll && keys.some(k => k.startsWith(PREFIX+'v') && k !== CACHE)) {
+      const tabs = await self.clients.matchAll({type:'window'});
+      for (const tab of tabs) {
+        const u = new URL(tab.url);
+        if (u.origin === BASE.origin && u.pathname === BASE.pathname &&
+            ['?voces=1','?sonidos=1'].includes(u.search)) {
+          tab.navigate(tab.url).catch(() => {});
+        }
+      }
+    }
   })());
 });
 self.addEventListener('fetch', event => {
